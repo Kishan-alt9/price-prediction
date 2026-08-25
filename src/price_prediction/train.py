@@ -1,10 +1,11 @@
 from pathlib import Path
 
-import numpy as np
 import joblib
+import numpy as np
 
 from sklearn.compose import ColumnTransformer
 from sklearn.ensemble import RandomForestRegressor
+from sklearn.impute import SimpleImputer
 from sklearn.metrics import mean_absolute_error, mean_squared_error, r2_score
 from sklearn.model_selection import train_test_split
 from sklearn.pipeline import Pipeline
@@ -18,10 +19,12 @@ BASE_DIR = Path(__file__).resolve().parents[2]
 DATA_PATH = BASE_DIR / "data" / "Bengaluru_House_Data.csv"
 
 
+# Load and clean data
 df = load_data(DATA_PATH)
 df = clean_data(df)
 
 
+# Features and target
 X = df[
     [
         "location",
@@ -36,6 +39,7 @@ X = df[
 y = df["price"]
 
 
+# Train/test split
 X_train, X_test, y_train, y_test = train_test_split(
     X,
     y,
@@ -44,6 +48,7 @@ X_train, X_test, y_train, y_test = train_test_split(
 )
 
 
+# Feature groups
 numerical_features = [
     "total_sqft",
     "bath",
@@ -57,11 +62,12 @@ categorical_features = [
 ]
 
 
+# Preprocessing
 preprocessor = ColumnTransformer(
     transformers=[
         (
             "num",
-            "passthrough",
+            SimpleImputer(strategy="median"),
             numerical_features,
         ),
         (
@@ -73,6 +79,7 @@ preprocessor = ColumnTransformer(
 )
 
 
+# Model pipeline
 model = Pipeline(
     [
         ("preprocessor", preprocessor),
